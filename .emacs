@@ -16,6 +16,10 @@
 (rc/require 'magit)
 (rc/require 'smex)
 
+;; Fix atom-one-dark zooming bug.
+(set-face-attribute 'line-number nil :inherit '(shadow default))
+(set-face-attribute 'line-number-current-line nil :inherit 'line-number)
+
 ;; Interface configurations.
 (menu-bar-mode 0)
 (tool-bar-mode 0)
