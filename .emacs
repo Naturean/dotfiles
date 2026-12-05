@@ -1,0 +1,105 @@
+;; -*- lexical-binding: t; -*-
+
+;; Custom configuration modified by emacs itself.
+(setq custom-file "~/.emacs.custom.el")
+(load-file custom-file)
+
+;; Mirrors for package archives.
+(setq package-archives '(("gnu"    . "https://mirrors.tuna.tsinghua.edu.cn/elpa/gnu/")
+                         ("nongnu" . "https://mirrors.tuna.tsinghua.edu.cn/elpa/nongnu/")
+                         ("melpa"  . "https://mirrors.tuna.tsinghua.edu.cn/elpa/melpa/")))
+(package-initialize)
+
+;; Require packages, install if not installed.
+(load-file "~/.emacs.rc.el")
+(rc/require-theme 'atom-one-dark)
+(rc/require 'magit)
+(rc/require 'smex)
+
+;; Interface configurations.
+(menu-bar-mode 0)
+(tool-bar-mode 0)
+(scroll-bar-mode 0)
+(ido-mode 1)
+(ido-everywhere 1)
+(global-display-line-numbers-mode 1)
+(toggle-frame-maximized)
+
+;; Set custom variables.
+(setopt display-line-numbers-type 'relative
+        duplicate-line-final-position 1
+        inhibit-startup-screen t
+        ring-bell-function 'ignore
+        warning-minimum-level :error)
+
+;; Magit configurations.
+(setq magit-diff-refine-hunk 'all)
+
+;; Move auto-save files to .emacs.d
+(setq auto-save-file-name-transforms
+      `((".*" "~/.emacs.d/auto-saves/" t)))
+(make-directory "~/.emacs.d/auto-saves/" t)
+
+;; Move lock files to .emacs.d
+(setq lock-file-name-transforms
+      `((".*" "~/.emacs.d/locks/" t)))
+(make-directory "~/.emacs.d/locks/" t)
+
+;; Move backup files to .emacs.d
+(setq backup-directory-alist '(("." . "~/.emacs.d/backups/")))
+
+;; Fonts.
+(set-face-attribute 'default nil :family "Iosevka" :width 'expanded :height 180)
+
+;; Dired, show unman-readable units.
+(setq dired-listing-switches "-alh")
+
+;; Duplicate line functionality.
+(global-set-key (kbd "C-,") 'duplicate-line)
+
+;; Move lines up and down.
+(defun move-line-up ()
+  (interactive)
+  (transpose-lines 1)
+  (forward-line -2)
+  (indent-according-to-mode))
+(global-set-key (kbd "M-p") 'move-line-up)
+
+(defun move-line-down ()
+  (interactive)
+  (forward-line 1)
+  (transpose-lines 1)
+  (forward-line -1)
+  (indent-according-to-mode))
+(global-set-key (kbd "M-n") 'move-line-down)
+
+;; Smex for M-x.
+(global-set-key (kbd "M-x") 'smex)
+
+;; Editor config.
+(require 'editorconfig)
+(editorconfig-mode 1)
+
+;; Vue-related supports.
+(require 'treesit)
+(setq treesit-language-source-alist
+      '((vue "https://github.com/ikatyang/tree-sitter-vue")
+        (css "https://github.com/tree-sitter/tree-sitter-css")
+        (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
+	(markdown "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "split_parser" "tree-sitter-markdown/src")
+        (markdown-inline "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "split_parser" "tree-sitter-markdown-inline/src")))
+
+(defun my/ensure-treesit-grammars-installed ()
+  (dolist (lang '(vue css typescript markdown markdown-inline))
+    (unless (treesit-ready-p lang t)
+      (message "Installing Tree-sitter grammar: %s ..." lang)
+      (condition-case err
+          (treesit-install-language-grammar lang)))))
+
+(add-hook 'emacs-startup-hook #'my/ensure-treesit-grammars-installed)
+
+(use-package vue-ts-mode
+  :vc (:url "https://github.com/8uff3r/vue-ts-mode.git"
+       :rev :newest
+       :vc-backend Git)
+  :mode "\\.vue\\'")
