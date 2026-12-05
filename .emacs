@@ -80,14 +80,15 @@
 (require 'editorconfig)
 (editorconfig-mode 1)
 
-;; Vue-related supports.
+;; Languages highlighting.
 (require 'treesit)
 (setq treesit-language-source-alist
       '((vue "https://github.com/ikatyang/tree-sitter-vue")
         (css "https://github.com/tree-sitter/tree-sitter-css")
         (typescript "https://github.com/tree-sitter/tree-sitter-typescript" "master" "typescript/src")
 	(markdown "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "split_parser" "tree-sitter-markdown/src")
-        (markdown-inline "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "split_parser" "tree-sitter-markdown-inline/src")))
+        (markdown-inline "https://github.com/tree-sitter-grammars/tree-sitter-markdown" "split_parser" "tree-sitter-markdown-inline/src")
+	(rust "https://github.com/tree-sitter/tree-sitter-rust")))
 
 (defun my/ensure-treesit-grammars-installed ()
   (dolist (lang '(vue css typescript markdown markdown-inline))
@@ -98,8 +99,15 @@
 
 (add-hook 'emacs-startup-hook #'my/ensure-treesit-grammars-installed)
 
+;; Vue supports.
 (use-package vue-ts-mode
   :vc (:url "https://github.com/8uff3r/vue-ts-mode.git"
        :rev :newest
        :vc-backend Git)
   :mode "\\.vue\\'")
+
+;; Automatic use major mode for files.
+(add-to-list 'auto-mode-alist '("\\.rs\\'" . rust-ts-mode))
+
+;; Maximize syntax highlighting detail.
+(setq treesit-font-lock-level 4)
