@@ -25,6 +25,12 @@
 (global-display-line-numbers-mode 1)
 (toggle-frame-maximized)
 
+;; Disable easily-touched mouse actions.
+(global-unset-key (kbd "C-<down-mouse-1>"))
+(global-unset-key (kbd "C-<down-mouse-3>"))
+(global-unset-key (kbd "C-<wheel-down>"))
+(global-unset-key (kbd "C-<wheel-up>"))
+
 ;; Ido mode
 (ido-mode 1)
 (ido-everywhere 1)
