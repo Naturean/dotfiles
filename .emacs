@@ -31,6 +31,9 @@
 (global-unset-key (kbd "C-<wheel-down>"))
 (global-unset-key (kbd "C-<wheel-up>"))
 
+;; Window movement keybindings.
+(windmove-default-keybindings)
+
 ;; Ido mode
 (ido-mode 1)
 (ido-everywhere 1)
