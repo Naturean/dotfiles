@@ -13,8 +13,6 @@
 ;; Require packages, install if not installed.
 (load-file "~/.emacs.rc.el")
 (rc/require-theme 'atom-one-dark)
-(rc/require 'magit)
-(rc/require 'smex)
 
 ;; Fix atom-one-dark zooming bug.
 (set-face-attribute 'line-number nil :inherit '(shadow default))
@@ -24,10 +22,20 @@
 (menu-bar-mode 0)
 (tool-bar-mode 0)
 (scroll-bar-mode 0)
-(ido-mode 1)
-(ido-everywhere 1)
 (global-display-line-numbers-mode 1)
 (toggle-frame-maximized)
+
+;; Ido mode
+(ido-mode 1)
+(ido-everywhere 1)
+(setq ido-enable-flex-matching t)
+
+(rc/require 'ido-completing-read+)
+(require 'ido-completing-read+)
+(ido-ubiquitous-mode 1)
+
+(rc/require 'smex)
+(global-set-key (kbd "M-x") 'smex)
 
 ;; Set custom variables.
 (setopt display-line-numbers-type 'relative
@@ -37,6 +45,7 @@
         warning-minimum-level :error)
 
 ;; Magit configurations.
+(rc/require 'magit)
 (setq magit-diff-refine-hunk 'all)
 
 ;; Move auto-save files to .emacs.d
@@ -61,24 +70,10 @@
 ;; Duplicate line functionality.
 (global-set-key (kbd "C-,") 'duplicate-line)
 
-;; Move lines up and down.
-(defun move-line-up ()
-  (interactive)
-  (transpose-lines 1)
-  (forward-line -2)
-  (indent-according-to-mode))
-(global-set-key (kbd "M-p") 'move-line-up)
-
-(defun move-line-down ()
-  (interactive)
-  (forward-line 1)
-  (transpose-lines 1)
-  (forward-line -1)
-  (indent-according-to-mode))
-(global-set-key (kbd "M-n") 'move-line-down)
-
-;; Smex for M-x.
-(global-set-key (kbd "M-x") 'smex)
+;; Move texts.
+(rc/require 'move-text)
+(global-set-key (kbd "M-p") 'move-text-up)
+(global-set-key (kbd "M-n") 'move-text-down)
 
 ;; Editor config.
 (require 'editorconfig)
